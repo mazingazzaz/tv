@@ -1,0 +1,186 @@
+/* LiveMena TV: 1920x1080 stage, scaled to fit any screen.
+   Bright brand-gradient look from the LiveMena Corporate Identity book.
+   Brand font is Gotham (licensed); a free font stands in (switch with --font or ?font=). */
+:root {
+  --panel: rgba(255, 255, 255, 0.14);
+  --panel-line: rgba(255, 255, 255, 0.24);
+  --text: #ffffff;               /* Luminous White */
+  --muted: rgba(255, 255, 255, 0.80);
+  --accent: #00b287;             /* Android Green */
+  --accent-2: #ecc669;           /* Social Amber */
+  --accent-3: #d4247b;           /* Electric Pink */
+  --accent-4: #5ff2c4;           /* bright Android Green for AI news on the gradient */
+  --lavender: #565da5;
+  --purple: #7d509c;
+  --font: 'Poppins', 'Gotham', 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-ar: 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; cursor: none; }
+body { font-family: var(--font); color: var(--text); -webkit-font-smoothing: antialiased; }
+.ar { font-family: var(--font-ar); direction: rtl; unicode-bidi: isolate; }
+
+#viewport {
+  position: absolute; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  /* Brand gradient: Blue Lavender → Purple, Android Green glow top right, Electric Pink bottom left */
+  background:
+    radial-gradient(ellipse 60% 70% at 100% 0%, rgba(0, 190, 140, 0.55), rgba(0, 190, 140, 0) 100%),
+    radial-gradient(ellipse 45% 60% at 0% 100%, rgba(224, 34, 127, 0.75), rgba(224, 34, 127, 0) 100%),
+    linear-gradient(165deg, #5d5cc2 0%, #6555bb 45%, #8a3cad 100%);
+}
+
+/* Slow-moving background so nothing sits still on the panel */
+#bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
+.blob { position: absolute; width: 1100px; height: 1100px; border-radius: 50%; opacity: 0.6; }
+.b1 { left: -300px; top: -400px; background: radial-gradient(circle, rgba(140, 150, 255, 0.30), rgba(140, 150, 255, 0) 65%); animation: drift1 95s ease-in-out infinite alternate; }
+.b2 { right: -350px; bottom: -500px; background: radial-gradient(circle, rgba(170, 68, 149, 0.45), rgba(170, 68, 149, 0) 65%); animation: drift2 120s ease-in-out infinite alternate; }
+.b3 { left: 700px; top: 300px; background: radial-gradient(circle, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 65%); animation: drift3 150s ease-in-out infinite alternate; }
+@keyframes drift1 { from { transform: translate(0, 0); } to { transform: translate(500px, 300px); } }
+@keyframes drift2 { from { transform: translate(0, 0); } to { transform: translate(-600px, -250px); } }
+@keyframes drift3 { from { transform: translate(0, 0); } to { transform: translate(-400px, -200px); } }
+
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transition: transform 4s ease-in-out; }
+
+/* ---------- top bar ---------- */
+#bar {
+  position: absolute; left: 0; top: 0; width: 100%; height: 130px;
+  padding: 0 72px; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--panel-line);
+}
+#logo { display: flex; align-items: center; }
+#logo .tv { font-size: 40px; font-weight: 500; letter-spacing: 6px; color: var(--muted); margin-left: 28px; }
+#logo .tv i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-3); margin-right: 14px; vertical-align: middle; font-style: normal; animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+/* The LiveMena badge: tilted gradient square with the white wordmark */
+.badge {
+  width: 116px; height: 110px; border-radius: 7px; transform: rotate(-3deg);
+  box-shadow: 0 8px 24px rgba(30, 10, 60, 0.35), 0 0 0 2px rgba(255, 255, 255, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(circle at 100% 0%, #00d68a 0%, rgba(0, 214, 138, 0) 55%),
+    radial-gradient(circle at 0% 100%, #e0227f 0%, rgba(224, 34, 127, 0) 45%),
+    linear-gradient(180deg, #6660c6 0%, #6a5cc0 45%, #9b36b2 100%);
+}
+.badge img { width: 76%; display: block; transform: rotate(3deg); }
+#logo img.custom { height: 96px; display: block; }
+#night-logo img { width: 260px; display: block; margin: 0 auto; }
+#bar-right { display: flex; align-items: center; }
+#bar-date { font-size: 40px; color: var(--muted); margin-right: 48px; }
+#bar-date .sep { margin: 0 16px; opacity: 0.6; }
+#bar-temp { font-size: 48px; font-weight: 500; margin-right: 48px; }
+#bar-time { font-size: 76px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+#status-dot { width: 12px; height: 12px; border-radius: 50%; margin-left: 24px; background: rgba(255,255,255,0.3); }
+#status-dot.ok { background: #3ff0b8; }
+#status-dot.stale { background: rgba(255, 200, 87, 0.7); }
+
+/* ---------- slide layers ---------- */
+#slides { position: absolute; left: 0; top: 130px; width: 100%; height: 942px; }
+.layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s ease; padding: 56px 96px 60px; }
+.layer.on { opacity: 1; }
+.slide { width: 100%; height: 100%; display: flex; flex-direction: column; position: relative; }
+.slide.center { align-items: center; justify-content: center; text-align: center; }
+
+#progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 10px; background: rgba(255, 255, 255, 0.12); }
+#progress-fill { height: 100%; width: 0; background: #ffffff; opacity: 0.85; }
+
+/* ---------- type scale (legible from 4–5 m) ---------- */
+.kicker { align-self: flex-start; font-size: 40px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #fff; background: var(--accent); padding: 10px 28px; border-radius: 40px; margin-bottom: 32px; }
+.slide.center .kicker { align-self: center; }
+.kicker .ar { letter-spacing: 0; text-transform: none; margin-left: 20px; color: #fff; }
+h1 { font-size: 100px; font-weight: 600; line-height: 1.08; letter-spacing: -1px; margin-bottom: 40px; }
+.big { font-size: 96px; font-weight: 600; line-height: 1.05; }
+.body { font-size: 56px; line-height: 1.3; }
+.muted { color: var(--muted); }
+.foot { font-size: 48px; color: var(--muted); margin-top: auto; }
+
+.card { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 28px; padding: 36px 44px; }
+
+/* ---------- morning ---------- */
+.morning h1 { margin-bottom: 36px; }
+.morning .row { display: flex; margin-bottom: 40px; }
+.morning .row .card { flex: 1; margin-right: 36px; }
+.morning .row .card:last-child { margin-right: 0; }
+.morning .label { font-size: 44px; color: var(--muted); margin-bottom: 8px; }
+.morning .big small { font-size: 52px; font-weight: 500; color: var(--muted); margin-left: 16px; }
+.prayers { display: flex; }
+.prayer { flex: 1; text-align: center; padding: 26px 0; margin-right: 24px; border-radius: 24px; background: var(--panel); border: 1px solid var(--panel-line); }
+.prayer:last-child { margin-right: 0; }
+.prayer .n { font-size: 44px; color: var(--muted); }
+.prayer .t { font-size: 64px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.prayer.next { background: var(--accent); border-color: #fff; border-width: 3px; }
+.prayer.next .n, .prayer.next .t { color: #ffffff; }
+.prayer.past { opacity: 0.55; }
+
+/* ---------- prayer takeover ---------- */
+.prayer-card .ar-big { font-family: var(--font-ar); font-size: 230px; font-weight: 500; line-height: 1.1; color: #fff; }
+.prayer-card .big { font-size: 120px; margin-top: 10px; }
+.prayer-card .body { margin-top: 30px; }
+
+/* ---------- birthdays ---------- */
+.celebrate .names { font-size: 150px; font-weight: 600; line-height: 1.1; letter-spacing: -2px; margin: 10px 0 30px; color: #fff; text-shadow: 0 6px 30px rgba(40, 10, 80, 0.35); }
+.celebrate .ar { font-size: 72px; color: var(--text); }
+.celebrate .body { margin-top: 20px; }
+.confetti { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -40px; width: 18px; height: 30px; border-radius: 4px; opacity: 0.85; animation: fall linear infinite; }
+@keyframes fall { from { transform: translateY(-60px) rotate(0deg); } to { transform: translateY(1000px) rotate(540deg); } }
+
+/* ---------- countdowns ---------- */
+.cd-grid { display: flex; flex-wrap: wrap; margin-right: -36px; }
+.cd { width: calc(50% - 36px); margin: 0 36px 36px 0; display: flex; align-items: center; padding: 34px 44px; }
+.cd .emo { font-size: 110px; width: 150px; text-align: center; margin-right: 32px; }
+.cd .ev { font-size: 52px; font-weight: 500; line-height: 1.15; }
+.cd .days { font-size: 88px; font-weight: 600; color: #fff; line-height: 1.05; }
+.cd .days small { font-size: 48px; color: var(--muted); font-weight: 500; margin-left: 10px; }
+
+/* ---------- trivia / tips ---------- */
+.q { font-size: 88px; font-weight: 500; line-height: 1.18; letter-spacing: -1px; max-width: 1650px; }
+.trivia-a .q { font-size: 56px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-bottom: 40px; }
+.answer { display: inline-block; font-size: 110px; font-weight: 600; line-height: 1.1; color: #2a1747; background: var(--accent-2); padding: 18px 44px; border-radius: 28px; letter-spacing: -1px; }
+.tip { font-size: 76px; font-weight: 500; line-height: 1.25; letter-spacing: -0.5px; max-width: 1700px; }
+.mid { margin-top: auto; margin-bottom: auto; }
+.foot-row { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.foot-row .foot { margin-top: 0; }
+.pill-big { display: inline-block; font-size: 60px; font-weight: 600; background: rgba(255, 255, 255, 0.18); border: 2px solid rgba(255, 255, 255, 0.5); padding: 14px 44px; border-radius: 60px; font-variant-numeric: tabular-nums; }
+.teaser .body { margin-bottom: 50px; }
+
+/* ---------- news ---------- */
+.news h1 { margin-bottom: 24px; }
+.news-item { padding: 12px 0 12px 40px; border-left: 8px solid #fff; margin-bottom: 22px; }
+.news-item .h { font-size: 56px; font-weight: 500; line-height: 1.13; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.news-item .m { font-size: 44px; line-height: 1.2; color: var(--muted); margin-top: 4px; }
+.news.ai .news-item { border-left-color: var(--accent-4); }
+.story { border-left: 10px solid #fff; padding: 8px 0 8px 48px; }
+.news.ai .story { border-left-color: var(--accent-4); }
+.news.mena .story { border-left-color: var(--accent-2); }
+.story .h { font-size: 72px; font-weight: 500; line-height: 1.16; letter-spacing: -0.5px; margin-bottom: 40px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.story .why-label { display: inline-block; font-size: 40px; font-weight: 500; color: #2a1747; background: var(--accent-2); padding: 6px 22px; border-radius: 30px; margin-bottom: 18px; font-weight: 600; }
+.story .why { font-size: 54px; line-height: 1.35; color: var(--text); }
+.news.mena .news-item { border-left-color: var(--accent-2); }
+
+/* ---------- clock (fallback) + night ---------- */
+.clock .t { font-size: 300px; font-weight: 600; letter-spacing: -8px; font-variant-numeric: tabular-nums; line-height: 1; }
+.clock .d { font-size: 64px; color: var(--muted); margin-top: 20px; }
+
+#night { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #000; display: none; }
+#night.on { display: block; }
+#night-inner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; transition: left 6s ease, top 6s ease; }
+#night-logo { opacity: 0.22; margin-bottom: 36px; }
+#night-time { font-size: 260px; font-weight: 600; color: rgba(255, 255, 255, 0.4); letter-spacing: -6px; font-variant-numeric: tabular-nums; line-height: 1; }
+#night-date { font-size: 52px; color: rgba(255, 255, 255, 0.25); margin-top: 18px; }
+
+/* TV code box: only on a screen without a working code. */
+#codebox { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: none; z-index: 50;
+  background: rgba(20, 16, 40, .72); }
+#codebox.on { display: block; }
+#codeform { position: absolute; left: 50%; top: 50%; width: 900px; margin: -200px 0 0 -450px; text-align: center;
+  padding: 56px 60px; border-radius: 40px; background: rgba(255, 255, 255, .14); }
+#codeform label { display: block; font-size: 44px; font-weight: 600; margin-bottom: 28px; color: #fff; }
+#codein { width: 560px; font: 600 64px/1.2 var(--font); letter-spacing: 6px; text-align: center; text-transform: lowercase;
+  padding: 14px 20px; border: 0; border-radius: 20px; background: #fff; color: #222; }
+#codeform button { font: 600 48px/1 var(--font); margin-left: 16px; padding: 26px 40px; border: 0; border-radius: 20px;
+  background: #00B287; color: #fff; vertical-align: top; }
+#codemsg { min-height: 50px; margin-top: 26px; font-size: 36px; color: #ECC669; }
